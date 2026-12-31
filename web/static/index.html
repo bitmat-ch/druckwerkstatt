@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!--KOPF-->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Druckwerkstatt</title>
+<link rel="stylesheet" href="editor.css">
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.min.js" } }
+</script>
+</head>
+<body>
+<nav id="reiter" aria-label="Schritte">
+  <button type="button" data-ansicht="hochladen" data-gruppe="fertig">Fertiges Modell</button>
+  <button type="button" data-ansicht="gestalten" data-gruppe="gestalten">Selbst gestalten</button>
+  <span class="pfeil" aria-hidden="true">›</span>
+  <button type="button" data-ansicht="slicer" data-gruppe="slicer">Slicer <span id="reiter-zahl"></span></button>
+</nav>
+<nav id="unterreiter" aria-label="Auswahl">
+  <div data-gruppe="fertig">
+    <button type="button" data-ansicht="hochladen">Datei hochladen</button>
+    <button type="button" data-ansicht="thingiverse" hidden>Thingiverse durchsuchen</button>
+  </div>
+  <div data-gruppe="gestalten" hidden>
+    <button type="button" data-ansicht="gestalten">Übersicht</button>
+    <button type="button" data-ansicht="schriftzug">Schriftzug</button>
+    <button type="button" data-ansicht="schilder">Schild</button>
+    <button type="button" data-ansicht="ausbild">Aus Bild</button>
+    <button type="button" data-ansicht="cad">Zeichnen (CAD) <span class="beta">Beta</span></button>
+  </div>
+</nav>
+<section id="ansicht-hochladen" class="ansicht" hidden>
+  <div class="mitte">
+    <h1>Modell hochladen</h1>
+    <div id="ablage">
+      <p><strong>Modell hierher ziehen</strong> oder</p>
+      <label class="knopf gross">Datei wählen<input id="datei" type="file" accept=".stl,.3mf" multiple hidden></label>
+      <p class="klein">STL oder 3MF, höchstens 50 MB je Datei</p>
+    </div>
+    <p id="hochladen-fehler" class="fehler" role="alert" hidden></p>
+    <p class="klein">Modell von MakerWorld, Printables oder anderswo? Lade es dort als 3MF oder STL herunter und hier hoch. Farben aus 3MF-Dateien werden auf deine Filamente übertragen, so gut es geht.</p>
+    <p id="thingiverse-hinweis" hidden>Du hast noch kein Modell? <button type="button" class="link" data-ansicht="thingiverse">Thingiverse durchsuchen</button></p>
+    <p id="entwurf-info" hidden>Im Slicer liegen <b id="entwurf-zahl"></b> Teile. <button type="button" class="link" data-ansicht="slicer">Zurück zum Slicer</button></p>
+  </div>
+</section>
+<section id="ansicht-thingiverse" class="ansicht" hidden>
+  <div class="mitte breit">
+    <h1>Thingiverse durchsuchen</h1>
+    <form id="tv-suche" class="tv-suche" role="search">
+      <input id="tv-q" type="search" placeholder="Modell suchen, zum Beispiel «Vase» oder «Halter»" maxlength="100" autocomplete="off" aria-label="Suche">
+      <button type="submit" class="knopf gross">Suchen</button>
+    </form>
+    <div id="tv-arten" class="zeile" role="group" aria-label="Liste">
+      <button type="button" data-art="popular" aria-pressed="true">Beliebt</button>
+      <button type="button" data-art="newest" aria-pressed="false">Neu</button>
+      <button type="button" data-art="featured" aria-pressed="false">Empfohlen</button>
+    </div>
+    <p class="klein">Modelle und Bilder stammen von Thingiverse und den jeweiligen Urhebern. Beachte die Lizenz des Modells.</p>
+    <p id="tv-meldung" class="fehler" role="alert" hidden></p>
+    <p id="tv-status" class="klein" role="status"></p>
+    <div id="tv-gitter" class="tv-gitter"></div>
+    <div class="zeile" style="justify-content:center"><button type="button" id="tv-mehr" hidden>Mehr laden</button></div>
+  </div>
+</section>
+<section id="ansicht-gestalten" class="ansicht" hidden>
+  <div class="mitte breit">
+    <h1>Selbst gestalten</h1>
+    <p class="klein">Du brauchst keine fertige 3D-Datei: Wähle, was du machen möchtest.</p>
+    <div class="gen-karten">
+      <button type="button" class="gen-karte" data-ansicht="schriftzug">
+        <img src="start/schriftzug.webp" alt="" width="800" height="560" loading="lazy">
+        <b>Schriftzug</b><span class="klein">Dein Text in Schreibschrift, als ein zusammenhängendes Teil zum Aufstellen oder Aufhängen.</span><span class="weg">Weiter geht's im Slicer</span>
+      </button>
+      <button type="button" class="gen-karte" data-ansicht="schilder">
+        <img src="start/schild.webp" alt="" width="800" height="560" loading="lazy">
+        <b>Schild</b><span class="klein">Tür- oder Hausschild mit Text, Rahmen und Symbol, in bis zu vier Farben.</span><span class="weg">Bis zu vier Farben, weiter geht's im Slicer</span>
+      </button>
+      <button type="button" class="gen-karte" data-ansicht="ausbild">
+        <img src="start/ausbild.webp" alt="" width="800" height="560" loading="lazy">
+        <b>Aus Bild</b><span class="klein">Logo, Zeichnung oder Silhouette wird zum 3D-Modell, ein- oder zweifarbig.</span><span class="weg">Weiter geht's im Slicer</span>
+      </button>
+      <button type="button" class="gen-karte" data-ansicht="cad">
+        <img src="start/cad.svg" alt="" width="800" height="560" loading="lazy">
+        <b>Zeichnen (CAD) <i class="beta">Beta</i></b><span class="klein">Eigene Einzelteile konstruieren: Skizze mit Massen, Bohrungen, Radien, metrische Gewinde. Auch als STEP.</span><span class="weg">Am besten mit Maus am Computer</span>
+      </button>
+    </div>
+  </div>
+</section>
+<section id="ansicht-cad" hidden>
+  <iframe id="cad-rahmen" title="Zeichnen (CAD)"></iframe>
+</section>
+<section id="ansicht-schriftzug" class="ansicht" hidden>
+  <div class="mitte">
+    <h1>Eigener Schriftzug</h1>
+    <p class="klein">Dein Text wird als ein zusammenhängendes Teil gedruckt. Ziehe die Vorschau, um sie zu drehen.</p>
+    <div class="gen-kopf">
+      <canvas id="sz-vorschau" aria-label="Vorschau des Schriftzugs"></canvas>
+      <p id="sz-info" class="klein" role="status">Wird geladen …</p>
+    </div>
+    <div class="sz-felder">
+      <label class="sz-breit">Text<input id="sz-text" type="text" maxlength="24" value="Willkommen" autocomplete="off"></label>
+      <label>Schrift<select id="sz-schrift"></select></label>
+      <label>Art<select id="sz-art"><option value="stehen">Zum Aufstellen (mit Sockelleiste)</option><option value="haengen">Zum Aufhängen (ohne Sockel)</option></select></label>
+      <label>Höhe der Grossbuchstaben <b id="sz-hoehe-wert"></b><input id="sz-hoehe" type="range" min="20" max="120" step="1" value="40"></label>
+      <label>Dicke <b id="sz-dicke-wert"></b><input id="sz-dicke" type="range" min="3" max="25" step="1" value="15"></label>
+      <label>Buchstaben enger <b id="sz-enger-wert"></b><input id="sz-enger" type="range" min="0" max="4" step="0.2" value="0"></label>
+      <label>Striche verstärken <b id="sz-staerke-wert"></b><input id="sz-staerke" type="range" min="0" max="1.6" step="0.1" value="0.4"></label>
+    </div>
+    <button type="button" id="sz-los" class="haupt" disabled>In den Slicer übernehmen</button>
+    <p class="klein">Farbe und Material wählst du danach im Slicer.</p>
+  </div>
+</section>
+<section id="ansicht-ausbild" class="ansicht" hidden>
+  <div class="mitte">
+    <h1>Modell aus Bild</h1>
+    <p class="klein">Aus einem Logo, einer Zeichnung oder einer Silhouette wird ein flaches 3D-Modell. Fotos eignen sich nicht. Dein Bild bleibt in deinem Browser.</p>
+    <p><label class="knopf gross">Bild wählen<input id="ab-datei" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden></label></p>
+    <div class="gen-kopf">
+      <canvas id="ab-vorschau" class="gen-vorschau" aria-label="Vorschau des Modells"></canvas>
+      <p id="ab-info" class="klein gen-info" role="status">Wird geladen …</p>
+    </div>
+    <div id="ab-felder" hidden>
+      <div class="sz-felder">
+        <label>Motiv<select id="ab-motiv"><option value="dunkel">Die dunklen Stellen</option><option value="hell">Die hellen Stellen</option><option value="sichtbar">Alles Sichtbare (durchsichtiger Hintergrund)</option></select></label>
+        <label>Schwelle <b id="ab-schwelle-wert"></b><input id="ab-schwelle" type="range" min="1" max="254" step="1" value="128"></label>
+        <label>Art<select id="ab-art"><option value="platte">Mit Grundplatte im Umriss</option><option value="form">Nur die Form</option></select></label>
+        <label>Grösste Seite <b id="ab-groesse-wert"></b><input id="ab-groesse" type="range" min="20" max="240" step="1" value="80"></label>
+        <label>Höhe des Motivs <b id="ab-hoehe-wert"></b><input id="ab-hoehe" type="range" min="1" max="20" step="0.5" value="2"></label>
+        <label>Linien verstärken <b id="ab-staerke-wert"></b><input id="ab-staerke" type="range" min="0" max="1.6" step="0.1" value="0"></label>
+        <label data-nur-platte>Farben<select id="ab-farben"><option value="eine">Einfarbig</option><option value="zwei">Zweifarbig (Grundplatte und Motiv)</option></select></label>
+        <label data-nur-platte>Dicke der Grundplatte <b id="ab-platte-wert"></b><input id="ab-platte" type="range" min="1" max="8" step="0.5" value="2"></label>
+        <label data-nur-platte>Rand der Grundplatte <b id="ab-rand-wert"></b><input id="ab-rand" type="range" min="1" max="10" step="0.5" value="3"></label>
+      </div>
+      <div data-nur-zwei hidden>
+        <div class="sz-felder">
+          <label>Farbe Grundplatte<select id="ab-f-platte"></select></label>
+          <label>Farbe Motiv<select id="ab-f-text"></select></label>
+        </div>
+      </div>
+      <button type="button" id="ab-los" class="haupt" disabled>In den Slicer übernehmen</button>
+      <p class="klein">Weiter geht es im Slicer.</p>
+    </div>
+  </div>
+</section>
+<section id="ansicht-schilder" class="ansicht" hidden>
+  <div class="mitte">
+    <h1>Eigenes Schild</h1>
+    <p class="klein">Form, Text und Farben wählen. Ziehe die Vorschau, um sie zu drehen.</p>
+    <div class="gen-kopf">
+      <canvas id="sl-vorschau" class="gen-vorschau" aria-label="Vorschau des Schildes"></canvas>
+      <p id="sl-info" class="klein gen-info" role="status">Wird geladen …</p>
+    </div>
+    <div class="sz-felder">
+      <label class="sz-breit">Text (bis 3 Zeilen)<textarea id="sl-text" rows="3" maxlength="80">Familie Muster</textarea></label>
+      <label>Form<select id="sl-form"></select></label>
+      <label>Rahmen<select id="sl-rahmen"><option value="einfach">einfach</option><option value="doppelt">doppelt</option><option value="keiner">keiner</option></select></label>
+      <label>Schrift<select id="sl-schrift"></select></label>
+      <div class="sym-feld">Symbol<button type="button" id="sl-symbol-knopf" aria-expanded="false" aria-controls="sl-symbole"></button><input type="hidden" id="sl-symbol" value="haus"></div>
+      <label>Symbol steht<select id="sl-ort"><option value="links">links vom Text</option><option value="oben">über dem Text</option></select></label>
+      <label>Befestigung<select id="sl-befestigung"><option value="kleben">zum Kleben (ohne Löcher)</option><option value="loecher">zwei Schraubenlöcher</option></select></label>
+      <div id="sl-symbole" class="sz-breit" hidden>
+        <input type="search" id="sl-suche" placeholder="Symbol suchen, z. B. Katze" aria-label="Symbol suchen" autocomplete="off" enterkeyhint="search">
+        <div id="sl-reiter" role="tablist" aria-label="Kategorien"></div>
+        <div id="sl-gitter" role="group" aria-label="Symbole"></div>
+      </div>
+      <label>Breite <b id="sl-breite-wert"></b><input id="sl-breite" type="range" min="60" max="250" step="1" value="160"></label>
+      <label>Höhe <b id="sl-hoehe-wert"></b><input id="sl-hoehe" type="range" min="30" max="200" step="1" value="80"></label>
+      <label>Dicke der Grundplatte <b id="sl-platte-wert"></b><input id="sl-platte" type="range" min="2" max="6" step="0.5" value="3"></label>
+      <label>Text und Rahmen erhaben um <b id="sl-relief-wert"></b><input id="sl-relief" type="range" min="0.6" max="2" step="0.2" value="1"></label>
+      <label>Grösse von Text und Symbol <b id="sl-textgroesse-wert"></b><input id="sl-textgroesse" type="range" min="50" max="100" step="1" value="92"></label>
+      <span></span>
+      <label>Farbe Grundplatte<select id="sl-f-platte"></select></label>
+      <label>Farbe Rahmen<select id="sl-f-rahmen"></select></label>
+      <label>Farbe Text<select id="sl-f-text"></select></label>
+      <label>Farbe Symbol<select id="sl-f-symbol"></select></label>
+    </div>
+    <p id="sl-farben" class="klein"></p>
+    <button type="button" id="sl-los" class="haupt" disabled>In den Slicer übernehmen</button>
+    <p class="klein">Weiter geht es im Slicer. Dort kannst du auch weitere Teile dazulegen.</p>
+  </div>
+</section>
+<div id="app">
+  <main id="buehne">
+    <div id="oben">
+    <div id="werkzeuge" role="toolbar" aria-label="Werkzeuge">
+      <button type="button" id="w-move" class="aktiv" title="Verschieben (W)" aria-label="Verschieben (W)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M9.5 5.5 12 3l2.5 2.5M9.5 18.5 12 21l2.5-2.5M5.5 9.5 3 12l2.5 2.5M18.5 9.5 21 12l-2.5 2.5"/><path d="M12 10.5 13.5 12 12 13.5 10.5 12z"/></svg></button>
+      <button type="button" id="w-rotate" title="Drehen (E)" aria-label="Drehen (E)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5 18 14l-6 5.5L6 14z"/><path d="M4.5 10C5 6 8.5 3.5 12.5 3.5c3 0 5.5 1.3 7 3.5"/><path d="M20 3v4.3h-4.3"/></svg></button>
+      <button type="button" id="w-scale" title="Skalieren (R)" aria-label="Skalieren (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5h10v10h-10z"/><path d="M8 3.5h12.5V16" stroke-dasharray="2.5 2.2"/><path d="m12 12 5.5-5.5M13 6.5h4.5V11"/></svg></button>
+      <span class="trenner"></span>
+      <button type="button" id="w-flaeche" title="Auf Fläche legen: eine Fläche anklicken, sie liegt dann unten" aria-label="Auf Fläche legen: eine Fläche anklicken, sie liegt dann unten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4.5 20 6.5 18 16 8 14z"/><path d="M3.5 20.5h17M6 5c-2 2-2.700 5-1.500 8M2.500 11l2 2.200 2.200-2"/></svg></button>
+      <button type="button" id="w-malen" title="Flächen bemalen (F)" aria-label="Flächen bemalen (F)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 3.500 11 12.500l2.500 2.500L22 5.500a1.400 1.400 0 0 0-2-2z"/><path d="M10 13.500c-2.500 0-3.800 1.600-4 3.500-.2 1.800-1.500 2.800-3 3 3.500 1.500 9.500 1 9.500-4z"/></svg></button>
+      <button type="button" id="w-anordnen" title="Teile dieser Platte automatisch anordnen" aria-label="Teile dieser Platte automatisch anordnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 3.500h17v17h-17z"/><path d="M3.500 9.500h17M10 9.500v11M10 15h10.500"/></svg></button>
+      <button type="button" id="w-verteilen" title="Alle Teile auf die Platten verteilen" aria-label="Alle Teile auf die Platten verteilen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h8v8H3zM13 12h8v8h-8z"/><path d="M14 5h4a1.500 1.500 0 0 1 1.500 1.500V9M17.500 7.500l2 2 2-2M10 19H6a1.500 1.500 0 0 1-1.500-1.500V15M2.500 16.500l2-2 2 2"/></svg></button>
+      <button type="button" id="w-ueberhang" title="Überhänge rot anzeigen" aria-label="Überhänge rot anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.500V4h16v5.500H9.500v11z"/><path d="m11 13 2.500-3.500M14.500 13 17 9.500M18 13l2-3"/><path d="M3 20.500h18"/></svg></button>
+      <span class="trenner"></span>
+      <button type="button" id="w-undo" title="Rückgängig (Strg/Cmd+Z)" aria-label="Rückgängig (Strg/Cmd+Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5"/><path d="M4 10h10a6 6 0 0 1 0 12h-2" transform="translate(0 -2)"/></svg></button>
+      <button type="button" id="w-redo" title="Wiederholen (Strg/Cmd+Umschalt+Z)" aria-label="Wiederholen (Strg/Cmd+Umschalt+Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 5 5-5 5"/><path d="M20 10H10a6 6 0 0 0 0 12h2" transform="translate(0 -2)"/></svg></button>
+      <span class="trenner"></span>
+      <button type="button" id="w-ansicht" title="Ansicht zurücksetzen" aria-label="Ansicht zurücksetzen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.500v9L12 21l-8-4.500v-9z"/><path d="M4 7.500 12 12l8-4.500M12 12v9"/></svg></button>
+    </div>
+    <div id="platten" role="group" aria-label="Druckplatten"></div>
+    </div>
+    <canvas id="zeichnung"></canvas>
+    <div id="leer">
+      <p><strong>Noch kein Modell im Slicer.</strong></p>
+      <div class="zeile">
+        <button type="button" class="knopf gross" data-ansicht="hochladen">Modell hochladen</button>
+        <button type="button" class="knopf gross" data-ansicht="thingiverse" hidden>Thingiverse durchsuchen</button>
+      </div>
+    </div>
+    <div id="unten">
+      <div id="malen" hidden>
+        <div class="zeile">
+          <button type="button" id="m-flaeche" aria-pressed="true">Füllen</button>
+          <button type="button" id="m-pinsel" aria-pressed="false">Pinsel</button>
+          <label id="m-kante-box">bis Kante <input id="m-kante" type="range" min="1" max="90" value="30"> <output id="m-kante-wert">30°</output></label>
+          <label id="m-groesse-box" hidden>Grösse <input id="m-groesse" type="range" min="1" max="30" value="4"> <output id="m-groesse-wert">4 mm</output></label>
+          <button type="button" id="m-fertig">Fertig</button>
+        </div>
+        <div class="zeile" id="m-farben" role="group" aria-label="Malfarbe"></div>
+        <p class="klein">Auf das Modell klicken zum Färben. Zum Drehen neben dem Modell ziehen.</p>
+      </div>
+      <div id="hinweis" role="status" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <aside id="seite">
+    <div id="modus" role="group" aria-label="Bedienung"><button type="button" id="mo-einfach" aria-pressed="true">Einfach</button><button type="button" id="mo-profi" aria-pressed="false">Selbst einstellen</button></div>
+    <section>
+      <h2>Teile <span id="zaehler"></span></h2>
+      <ul id="liste"></ul>
+      <p id="grenzen" class="klein grenzen" hidden></p>
+      <div class="zeile">
+        <label class="knopf">Hinzufügen<input id="datei2" type="file" accept=".stl,.3mf" multiple hidden></label>
+        <button type="button" data-ansicht="thingiverse" hidden>Von Thingiverse</button>
+        <button type="button" id="a-neu" class="gefahr" title="Alle Teile aus dem Slicer entfernen">Alles verwerfen</button>
+      </div>
+    </section>
+
+    <section id="quellen-box" hidden>
+      <h2>Modelle von Thingiverse</h2>
+      <ul id="quellen-liste" class="klein"></ul>
+    </section>
+
+    <section id="auswahl" hidden>
+      <h2>Ausgewähltes Teil</h2>
+      <div class="zeile">
+        <button id="a-kopie">Kopieren</button>
+        <input id="a-anzahl" type="number" min="1" max="50" value="1" aria-label="Anzahl Kopien">
+        <button id="a-weg" class="gefahr">Entfernen</button>
+      </div>
+      <div class="zeile"><label>Auf Platte <select id="a-platte" aria-label="Auf Platte"></select></label></div>
+      <div id="a-farben" class="gitter eins"></div>
+      <div class="gitter">
+        <label>Position X <input id="p-x" type="number" step="1"></label>
+        <label>Position Y <input id="p-y" type="number" step="1"></label>
+        <label>Breite X <input id="g-x" type="number" step="0.1" min="0.1"></label>
+        <label>Tiefe Y <input id="g-y" type="number" step="0.1" min="0.1"></label>
+        <label>Höhe Z <input id="g-z" type="number" step="0.1" min="0.1"></label>
+        <label>Massstab % <input id="g-pro" type="number" step="1" min="1"></label>
+      </div>
+      <label class="haken"><input id="g-prop" type="checkbox" checked> Proportional (auch beim Ziehen)</label>
+      <div class="zeile">
+        <span>Drehen um 90°:</span>
+        <button data-dreh="x">X</button><button data-dreh="y">Y</button><button data-dreh="z">Z</button>
+      </div>
+      <div class="zeile">
+        <label>Um Z drehen <input id="d-z" type="number" step="1" value="0"> °</label>
+        <button id="d-los">Anwenden</button>
+      </div>
+      <div class="zeile"><button id="a-boden">Auf die Platte setzen</button></div>
+    </section>
+
+    <section id="einstellungen">
+      <h2>Einstellungen</h2>
+      <div class="gitter eins">
+        <label class="profi">Qualität
+          <select id="s-qualitaet">
+            <option value="entwurf">Entwurf, 0.20 mm</option>
+            <option value="standard" selected>Standard, 0.16 mm</option>
+            <option value="fein">Fein, 0.12 mm</option>
+          </select></label>
+        <label id="l-material">Material (für alle Teile) <select id="s-material"></select></label>
+        <label id="l-filament"><span class="profi-text">Filament</span><span class="einfach-text">Farbe</span> <select id="s-filament"></select></label>
+        <label class="einfach">Stabilität <select id="e-stabil"><option value="normal">Normal</option><option value="stabil">Besonders stabil</option></select></label>
+        <label class="einfach">Grösse <b id="e-groesse-wert"></b><input id="e-groesse" type="range" min="25" max="300" step="5" value="100"></label>
+        <label class="profi">Füllung
+          <select id="s-fuellung"><option>15</option><option>30</option><option>60</option><option>100</option></select></label>
+        <label class="profi">Wandlinien
+          <select id="s-waende"><option>2</option><option selected>3</option><option>4</option></select></label>
+        <label class="profi">Stützstrukturen
+          <select id="s-stuetzen">
+            <option value="aus">Aus</option>
+            <option value="baum">Automatisch (Baum)</option>
+            <option value="normal">Automatisch (normal)</option>
+          </select></label>
+        <label class="haken profi" id="s-platte-zeile"><input id="s-platte" type="checkbox" checked> Nur von der Platte aus</label>
+        <label class="profi">Rand
+          <select id="s-rand">
+            <option value="keiner">Keiner</option>
+            <option value="skirt">Skirt</option>
+            <option value="brim3">Brim 3 mm</option>
+            <option value="brim5">Brim 5 mm</option>
+            <option value="brim8">Brim 8 mm</option>
+          </select></label>
+        <label>Menge <span class="profi-text">(alle Platten zusammen)</span> <input id="s-menge" type="number" min="1" max="20" value="1"></label>
+      </div>
+      <div class="einfach">
+        <p class="klein" id="e-masse"></p>
+        <div id="e-rat" hidden><p class="fehler" id="e-rat-text"></p><button type="button" id="e-rat-knopf"></button></div>
+        <button type="button" id="e-legen">Anders hinlegen</button>
+        <p class="klein">Stützen und Halt auf der Platte werden automatisch eingestellt.</p>
+      </div>
+    </section>
+
+    <section id="rechnen">
+      <button id="berechnen" class="haupt" disabled>Berechnen</button>
+      <button type="button" id="e-ansehen" class="einfach" hidden>Druckvorschau ansehen</button>
+      <p id="status" class="klein"></p>
+    </section>
+
+    <section id="vorschau" hidden>
+      <h2>Vorschau <span id="v-alt" class="klein" hidden>(veraltet, bitte neu berechnen)</span></h2>
+      <dl class="kennzahlen" id="v-kenn">
+        <div><dt>Druckzeit</dt><dd id="k-zeit"></dd></div>
+        <div><dt>Filament</dt><dd id="k-gramm"></dd></div>
+        <div><dt>Schichten</dt><dd id="k-schichten"></dd></div>
+      </dl>
+      <ul id="k-platten" class="klein"></ul>
+      <p id="k-hinweis" class="klein"></p>
+      <label id="v-platten" class="schicht" hidden>Schichtansicht für <select id="v-platte"></select></label>
+      <label class="schicht">Schicht <b id="v-nr"></b><input id="v-regler" type="range" min="1" max="1" value="1"></label>
+      <div class="zeile"><button id="v-play">▶ Abspielen</button><button id="v-edit">Zurück zum Bearbeiten</button></div>
+      <ul id="legende"></ul>
+      <button id="senden" class="haupt" disabled>An Bambuddy senden</button>
+      <button type="button" id="laden" disabled>Druckdatei herunterladen</button>
+      <p class="klein" id="senden-status" role="status"></p>
+    </section>
+  </aside>
+</div>
+
+<dialog id="tv-detail">
+  <div id="tv-d-bild" class="tv-d-bild"></div>
+  <h2 id="tv-d-name"></h2>
+  <p id="tv-d-urheber" class="klein"></p>
+  <p><span id="tv-d-lizenz" class="tv-abz"></span></p>
+  <p id="tv-d-sperre" class="fehler" hidden></p>
+  <p id="tv-d-text" class="klein"></p>
+  <h3 class="klein">Dateien</h3>
+  <div id="tv-d-dateien" class="tv-dateien"></div>
+  <button type="button" id="tv-d-alle" class="link" hidden>Alle wählen</button>
+  <p id="tv-d-summe" class="klein" role="status"></p>
+  <p id="tv-d-fehler" class="fehler" role="alert"></p>
+  <p id="tv-d-fortschritt" class="klein" role="status"></p>
+  <div class="zeile"><button type="button" id="tv-d-zu">Schliessen</button><button type="button" id="tv-d-los" class="haupt" style="width:auto" disabled>Im Slicer öffnen</button></div>
+</dialog>
+
+<script type="module" src="editor.js"></script>
+</body>
+</html>

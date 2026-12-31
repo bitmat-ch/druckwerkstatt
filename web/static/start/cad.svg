@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" width="800" height="560">
+<g stroke="#1a2537" stroke-width="4" stroke-linejoin="round">
+<path d="M150 330 L400 210 L650 330 L400 450 Z" fill="#cfd9ee"/>
+<path d="M150 330 L400 450 L400 500 L150 380 Z" fill="#9fb0d2"/>
+<path d="M400 450 L650 330 L650 380 L400 500 Z" fill="#b4c2df"/>
+<ellipse cx="300" cy="333" rx="34" ry="17" fill="#5b6c90"/>
+<ellipse cx="500" cy="333" rx="34" ry="17" fill="#5b6c90"/>
+<path d="M345 180 L345 300 A55 28 0 0 0 455 300 L455 180" fill="#b4c2df"/>
+<ellipse cx="400" cy="180" rx="55" ry="28" fill="#cfd9ee"/>
+<path d="M345 215 q55 40 110 0 M345 245 q55 40 110 0 M345 275 q55 40 110 0" fill="none"/>
+</g>
+<g stroke="#1f6feb" stroke-width="4" fill="none">
+<path d="M150 405 L400 525 L650 405 M150 390 L150 420 M400 510 L400 540 M650 390 L650 420"/>
+<path d="M345 120 L455 120 M345 105 L345 165 M455 105 L455 165"/>
+</g>
+<g font-family="system-ui, sans-serif" font-size="34" fill="#1f6feb" text-anchor="middle"><text x="400" y="105">Ø 16</text><text x="245" y="505">60</text></g>
+</svg>

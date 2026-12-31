@@ -1,0 +1,17 @@
+Zeichnen (CAD) verwendet folgende freie Software. Der gesamte CAD-Teil läuft in deinem Browser.
+
+replicad 1.2.2, MIT-Lizenz (LICENSE-replicad.txt)
+  https://github.com/sgenoud/replicad
+  enthält flatbush (ISC) und opentype.js (MIT)
+
+replicad-opencascadejs 1.2.1 (Open CASCADE Technology als WebAssembly), GNU LGPL 2.1
+  (LICENSE-opencascade-lgpl.txt)
+  Quellen: https://github.com/sgenoud/replicad/tree/main/packages/replicad-opencascadejs
+           https://github.com/donalffons/opencascade.js
+           https://dev.opencascade.org
+  Änderung an dieser Fassung: In replicad_single.js wurden zwei Stellen, die Funktionen aus Text erzeugten,
+  durch gewöhnlichen Code mit gleichem Verhalten ersetzt. Der WebAssembly-Teil (kern.wasmz) ist unverändert,
+  nur mit gzip gepackt. Du darfst beide Dateien durch eine eigene Fassung ersetzen.
+
+three.js, MIT-Lizenz
+  https://threejs.org

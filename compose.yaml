@@ -1,0 +1,56 @@
+name: druckwerkstatt
+
+x-hart: &hart
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+networks:
+  aussen:
+  intern:
+    internal: true
+
+services:
+  web:
+    <<: *hart
+    build: ./web
+    ports: ["${PORT:-8088}:8080"]
+    networks: [aussen, intern]
+    tmpfs: ["/tmp:size=512m"]
+    mem_limit: 768m
+    environment:
+      BAMBUDDY_URL: ${BAMBUDDY_URL:-}
+      BAMBUDDY_KEY: ${BAMBUDDY_KEY:-}
+      BAMBUDDY_DRUCKER_ID: ${BAMBUDDY_DRUCKER_ID:-1}
+      THINGIVERSE_TOKEN: ${THINGIVERSE_TOKEN:-}
+    depends_on: [dienst]
+
+  dienst:
+    <<: *hart
+    build: ./slice
+    networks: [intern]
+    tmpfs: ["/tmp"]
+    mem_limit: 1g
+    environment:
+      DRUCKER: ${DRUCKER:-P2S}
+      DRUCKPLATTE: ${DRUCKPLATTE:-Textured PEI Plate}
+      DRUCKPLATTE_ANDERE: ${DRUCKPLATTE_ANDERE:-}
+      SLICER_URL: http://slicer:3000
+    depends_on: [slicer]
+
+  slicer:
+    <<: *hart
+    image: ghcr.io/maziggy/bambu-studio-api:bambuddy-1.3.2
+    platform: linux/amd64
+    user: "10001:10001"
+    networks: [intern]
+    tmpfs: ["/tmp:size=1g,mode=1777", "/app/data:size=64m,mode=1777"]
+    mem_limit: 2g
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOME: /tmp
+      MAX_MODEL_UPLOAD_MB: "64"
+      ORCASLICER_PATH: /wrapper/slicer-wrapper.sh
+    volumes: ["./slice/slicer-wrapper.sh:/wrapper/slicer-wrapper.sh:ro"]

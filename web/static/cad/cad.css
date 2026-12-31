@@ -1,0 +1,88 @@
+:root { --blau:#1f6feb; --linie:#d6dbe3; --text:#1a2537; --grau:#6b7280; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body { display: flex; flex-direction: column; font: 14px/1.4 system-ui, -apple-system, sans-serif; color: var(--text); background: #eef0f4; overflow: hidden; }
+header { display: flex; gap: 8px; align-items: center; padding: 6px 10px; background: #fff; border-bottom: 1px solid var(--linie); flex-wrap: wrap; }
+.gruppe { display: flex; gap: 4px; }
+.platz { flex: 1; }
+button { font: inherit; color: inherit; background: #fff; border: 1px solid var(--linie); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+header button { display: flex; flex-direction: column; align-items: center; min-width: 46px; padding: 4px 6px; font-size: 11px; border-color: transparent; line-height: 1.2; }
+header button b { font-size: 19px; font-weight: 400; height: 24px; }
+header button:hover, #ansichten button:hover { background: #eef4ff; }
+header button.aktiv { background: #dbe8ff; border-color: var(--blau); }
+header button:disabled { opacity: .35; cursor: default; }
+button.haupt { background: var(--blau); border-color: var(--blau); color: #fff; }
+header button.haupt { flex-direction: row; gap: 6px; font-size: 13px; padding: 0 14px; }
+header button.haupt:hover { background: #1a5fd0; }
+main { flex: 1; position: relative; overflow: hidden; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#hinweis { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); background: rgba(26,37,55,.88); color: #fff; padding: 6px 14px; border-radius: 16px; font-size: 13px; pointer-events: none; max-width: 80%; text-align: center; }
+#hinweis.fehler { background: #b42318; }
+#ansichten { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 4px; }
+#ansichten button { font-size: 12px; padding: 3px 8px; }
+#panel { position: absolute; right: 12px; top: 52px; width: 270px; background: #fff; border: 1px solid var(--linie); border-radius: 10px; padding: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.12); }
+#panel h2 { margin: 0 0 8px; font-size: 14px; }
+#felder label { display: grid; grid-template-columns: 1fr 132px; gap: 8px; align-items: center; margin-bottom: 6px; }
+#felder input, #felder select { width: 100%; font: inherit; padding: 4px 6px; border: 1px solid var(--linie); border-radius: 6px; }
+#panel-info { font-size: 12px; color: var(--grau); margin: 6px 0; }
+.knoepfe { display: flex; gap: 6px; justify-content: flex-end; }
+#marken { position: absolute; inset: 0; pointer-events: none; }
+.marke { position: absolute; transform: translate(-50%, -50%); background: #fff; border: 1px solid var(--linie); border-radius: 4px; padding: 0 5px; font-size: 12px; pointer-events: auto; cursor: text; white-space: nowrap; }
+.marke:hover { border-color: var(--blau); }
+.marke input { width: 64px; font: inherit; border: 0; outline: 0; padding: 0; }
+#eingabe { position: absolute; display: flex; gap: 6px; }
+#eingabe label { background: #fff; border: 1px solid var(--blau); border-radius: 6px; padding: 2px 6px; font-size: 12px; display: flex; gap: 4px; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+#eingabe input { width: 58px; font: inherit; border: 0; outline: 0; }
+footer { background: #fff; border-top: 1px solid var(--linie); padding: 6px 10px; min-height: 44px; overflow-x: auto; }
+#verlauf { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+#verlauf li { flex: none; display: flex; border: 1px solid var(--linie); border-radius: 6px; overflow: hidden; white-space: nowrap; }
+#verlauf li.fehler { border-color: #b42318; background: #fdecea; }
+#verlauf li.aktiv { border-color: var(--blau); background: #dbe8ff; }
+#verlauf button { border: 0; background: transparent; border-radius: 0; font-size: 12px; }
+#verlauf button.weg { color: var(--grau); padding: 5px 7px; }
+#verlauf .leer { color: var(--grau); border: 0; font-size: 12px; padding: 6px 0; }
+#g-zwang { border-left: 1px solid var(--linie); padding-left: 8px; }
+.marke.zeichen { font-size: 11px; line-height: 14px; padding: 0 3px; min-width: 15px; text-align: center; color: #2f7d4f; border-color: #bfe0cc; background: #f1faf4; cursor: pointer; }
+.marke.zeichen.an { background: #f08c00; color: #fff; border-color: #f08c00; }
+#ansichten button.aktiv { background: #dbe8ff; border-color: var(--blau); }
+body.rechnet header, body.rechnet footer, body.rechnet #ansichten, body.rechnet canvas, body.rechnet #panel { pointer-events: none; opacity: .6; }
+
+#ansichten a { align-self: center; font-size: 12px; color: var(--grau); padding: 0 6px; }
+
+/* ---------- Finger und schmale Bildschirme ---------- */
+button { touch-action: manipulation; }
+.nur-finger { display: none; }
+@media (pointer: coarse) {
+  .nur-finger { display: block; }
+  input, select, #felder input, #felder select, #eingabe input, .marke input { font-size: 16px; }   /* sonst zoomt iOS beim Antippen */
+  .marke { font-size: 14px; padding: 4px 8px; }
+  .marke.zeichen { min-width: 26px; line-height: 22px; padding: 0 5px; }
+  #ansichten button, #verlauf button { min-height: 36px; }
+  #eingabe { left: 8px !important; top: 52px !important; right: 8px; flex-wrap: wrap; align-items: stretch; }
+  #eingabe label { padding: 4px 8px; font-size: 13px; }
+  #eingabe button { min-width: 56px; }
+}
+@media (max-width: 760px) {
+  header { gap: 2px; padding: 4px 6px; }
+  header .platz { display: none; }
+  .gruppe { width: 100%; overflow-x: auto; scrollbar-width: none; gap: 2px; }
+  .gruppe > button { flex: none; }
+  header button { min-width: 50px; min-height: 44px; }
+  header button b { font-size: 17px; height: 21px; }
+  #g-erstellen > button { flex: 1 0 auto; min-width: 48px; padding: 4px 2px; }
+  #g-skizze > button { flex: 1 0 auto; min-width: 46px; padding: 4px 1px; font-size: 10px; }
+  #g-datei #fertig { flex: 1; justify-content: center; white-space: nowrap; }
+  body.skizziert #g-datei > :is(#vor, #neu, #step, #zumslicer, #abbruch) { display: none; }
+  #g-zwang { border-left: 0; padding-left: 0; }
+  #g-zwang > button:disabled { display: none; }
+  #g-zwang:not(:has(button:not(:disabled))) { display: none; }
+  #g-datei #zumslicer { flex: 1; justify-content: center; }
+  #g-datei #abbruch { min-width: 0; }
+  #hinweis { width: max-content; max-width: 94%; font-size: 12px; top: 6px; }
+  #ansichten { left: 6px; right: 6px; bottom: 6px; overflow-x: auto; scrollbar-width: none; }
+  #ansichten > * { flex: none; white-space: nowrap; }
+  #panel { position: static; width: auto; max-height: 48%; overflow: auto; border-radius: 0; border-width: 1px 0 0; box-shadow: none; padding: 8px 12px; }
+  #felder label { grid-template-columns: 1fr 1fr; }
+  footer { min-height: 40px; padding: 4px 8px; }
+}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zeichnen (CAD)</title>
+<link rel="stylesheet" href="cad.css">
+</head>
+<body>
+<header>
+  <div class="gruppe" id="g-erstellen">
+    <button data-befehl="skizze" title="Neue Skizze (K)"><b>✎</b>Skizze</button>
+    <button data-befehl="extrusion" title="Extrudieren (E)"><b>⬆</b>Extrudieren</button>
+    <button data-befehl="rotation" title="Rotieren (O)"><b>⟳</b>Rotieren</button>
+    <button data-befehl="bohrung" title="Bohrung (H)"><b>◎</b>Bohrung</button>
+    <button data-befehl="gewinde" title="Metrisches Gewinde auf Bolzen oder in Bohrung (T)"><b>⌇</b>Gewinde</button>
+    <button data-befehl="radius" title="Kanten abrunden (F)"><b>◜</b>Radius</button>
+    <button data-befehl="fase" title="Kanten fasen (G)"><b>◿</b>Fase</button>
+  </div>
+  <div class="gruppe" id="g-skizze" hidden>
+    <button data-werkzeug="wahl" title="Auswählen und verschieben (Esc)"><b>➤</b>Wählen</button>
+    <button data-werkzeug="rechteck" title="Rechteck (R)"><b>▭</b>Rechteck</button>
+    <button data-werkzeug="kreis" title="Kreis (C)"><b>○</b>Kreis</button>
+    <button data-werkzeug="langloch" title="Langloch (S)"><b>⊂⊃</b>Langloch</button>
+    <button data-werkzeug="linie" title="Linienzug (L)"><b>╱</b>Linie</button>
+    <button data-werkzeug="mass" title="Bemassen: Länge, Abstand, Winkel, Durchmesser (D)"><b>↔</b>Bemassen</button>
+    <button id="weg" title="Gewähltes löschen (Entf)"><b>✕</b>Löschen</button>
+    <button id="fertig" class="haupt" title="Skizze abschliessen (Enter)">✓ Skizze fertig</button>
+  </div>
+  <div class="gruppe" id="g-zwang" hidden>
+    <button data-zwang="waagrecht" title="Waagrecht: Linie oder zwei Punkte"><b>—</b>Waagr.</button>
+    <button data-zwang="senkrecht" title="Senkrecht: Linie oder zwei Punkte"><b>|</b>Senkr.</button>
+    <button data-zwang="parallel" title="Parallel: zwei Linien"><b>∥</b>Parallel</button>
+    <button data-zwang="rechtwinklig" title="Rechtwinklig: zwei Linien"><b>⊥</b>Rechtw.</button>
+    <button data-zwang="gleich" title="Gleich: zwei Linien oder zwei Kreise"><b>=</b>Gleich</button>
+    <button data-zwang="deckung" title="Deckungsgleich: zwei Punkte, Punkt auf Linie, zwei Kreise (gleiche Mitte)"><b>⊙</b>Deckung</button>
+    <button data-zwang="mittig" title="Mittig: Punkt und Linie"><b>◇</b>Mittig</button>
+    <button data-zwang="tangential" title="Tangential: Linie und Kreis"><b>⌒</b>Tangent.</button>
+    <button data-zwang="fix" title="Festsetzen: Punkt"><b>⚓</b>Fest</button>
+  </div>
+  <span class="platz"></span>
+  <div class="gruppe" id="g-datei">
+    <button id="rueck" title="Rückgängig (Cmd+Z)"><b>↶</b></button>
+    <button id="vor" title="Wiederholen (Cmd+Umschalt+Z)"><b>↷</b></button>
+    <button id="neu" title="Alles leeren"><b>✚</b>Neu</button>
+    <button id="step" title="Als STEP-Datei für andere CAD-Programme speichern"><b>⤓</b>STEP laden</button>
+    <button id="abbruch" type="button" hidden>Abbrechen</button>
+    <button id="zumslicer" class="haupt" type="button" hidden>In den Slicer übernehmen</button>
+  </div>
+</header>
+<main id="buehne">
+  <canvas id="bild"></canvas>
+  <div id="marken"></div>
+  <div id="hinweis" role="status">CAD-Kern wird geladen …</div>
+  <div id="ansichten"><button data-ansicht="iso">Schräg</button><button data-ansicht="oben">Oben</button><button data-ansicht="vorn">Vorne</button><button data-ansicht="rechts">Rechts</button><button data-ansicht="passend">Einpassen</button><button id="echt" title="Gewindegänge wirklich berechnen und zeigen (dauert). Beim Export immer.">Gewinde echt</button><a href="lib/LIZENZEN.txt" target="_blank" rel="noopener">Lizenzen</a></div>
+  <form id="panel" hidden autocomplete="off"><h2></h2><div id="felder"></div><p id="panel-info"></p><div class="knoepfe"><button type="submit" class="haupt">OK</button><button type="button" id="abbrechen">Abbrechen</button></div></form>
+  <div id="eingabe" hidden></div>
+</main>
+<footer><ol id="verlauf"></ol></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
